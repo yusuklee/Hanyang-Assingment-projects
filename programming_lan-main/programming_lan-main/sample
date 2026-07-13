@@ -1,0 +1,192 @@
+  STEP 0 — 먼저 손에 익힐 도구 3개
+
+  타이핑 들어가기 전에, 앞으로 계속 쓸 Scheme 기본기만 짚습니다.
+
+  (display (car '("a" "b" "c"))) (newline)   ; "a"  ← 첫 원소
+  (display (cdr '("a" "b" "c"))) (newline)   ; (b c) ← 첫 원소 뺀 나머지
+  (display (cons "x" '("y" "z"))) (newline)  ; (x y z) ← 앞에 붙이기
+
+  - car = 맨 앞 하나, cdr = 앞 빼고 나머지, cons = 앞에 끼워넣기.
+  - 이 3개로 리스트를 "한 글자/한 토큰씩 갉아먹으며" 처리합니다. 이게 전부예요.
+
+  직접 쳐서 위 3줄 출력이 맞게 나오는지 확인하고 다음으로 가세요.
+
+  ---
+  STEP 1 — Tokenizer (먼저 "기호만" 쪼개기)
+
+  숫자 묶기는 잠시 미루고, 글자 하나하나를 토큰으로 만드는 뼈대부터 칩니다.
+
+  (define (tokenize str)
+    (let loop ((chars (string->list str)) (tokens '()))
+      (cond
+        ((null? chars) (reverse tokens))                       ; 다 먹었으면 끝
+        ((char-whitespace? (car chars)) (loop (cdr chars) tokens)) ; 공백 무시
+        (else
+         (loop (cdr chars) (cons (string (car chars)) tokens)))))) ; 한 글자를 토큰으로
+
+  (display (tokenize "3 + 5")) (newline)   ; 직접 실행 → (3 + 5)
+
+  이해 포인트
+  - (string->list "3 + 5") → (#\3 #\space #\+ ...) 문자 리스트로 변환.
+  - loop는 chars(남은 문자)를 cdr로 하나씩 줄여가며, 토큰을 tokens 앞에 cons로 쌓음.
+  - 앞에 쌓으니 역순 → 끝에서 reverse.
+
+  👉 실행해서 (3 + 5) 나오면 성공. 그런데 "30 + 5"를 넣어보세요 — (3 0 + 5)로 깨집니다. 다음 단계에서 고칩니다.
+
+  ---
+  STEP 2 — Tokenizer 완성 (숫자 묶기 추가)
+
+  cond에 "숫자면 연속된 숫자를 다 모은다" 가지 하나만 끼워넣습니다.
+
+  (define (tokenize str)
+    (let loop ((chars (string->list str)) (tokens '()))
+      (cond
+        ((null? chars) (reverse tokens))
+        ((char-whitespace? (car chars)) (loop (cdr chars) tokens))
+        ((char-numeric? (car chars))                  ; ★ 추가된 부분
+         (let collect ((cs chars) (digits '()))
+           (if (and (pair? cs) (char-numeric? (car cs)))
+               (collect (cdr cs) (cons (car cs) digits))          ; 숫자면 계속 모음
+               (loop cs (cons (list->string (reverse digits)) tokens))))) ; 끝나면 토큰화
+        (else
+         (loop (cdr chars) (cons (string (car chars)) tokens))))))
+
+  (display (tokenize "30 + 5"))   (newline)  ; (30 + 5)
+  (display (tokenize "3 + (2 * 5)")) (newline) ; (3 + ( 2 * 5 ))
+
+  이해 포인트
+  - 안쪽 collect는 "숫자가 이어지는 동안" digits에 모으는 작은 루프.
+  - 숫자가 끊기면 모은 걸 list->string으로 합쳐 토큰 하나로 만들고, 바깥 loop로 복귀.
+
+  👉 (30 + 5), (3 + ( 2 * 5 )) 나오면 Tokenizer 완성입니다.
+
+  ---
+  STEP 3 — Parser ①: factor (숫자 한 개를 트리 잎으로)
+
+  이제 토큰을 트리(AST)로 만듭니다. 모든 파서 함수는 (cons 트리 남은토큰) 쌍을 반환한다는 규칙을 기억하세요. "트리
+  만들었고, 이만큼 남았어"를 같이 돌려주는 겁니다.
+
+  (define (parse-factor tokens)
+    (cons (list 'num (string->number (car tokens)))  ; 첫 토큰 → (num n)
+          (cdr tokens)))                             ; 나머지 토큰
+
+  (display (parse-factor '("3" "+" "5"))) (newline)
+  ; ((num 3) + 5)   ← 트리=(num 3), 남은토큰=(+ 5)
+
+  이해 포인트
+  - '("3" "+" "5")에서 "3"만 가져와 (num 3) 잎을 만들고, ("+" "5")는 "안 먹은 토큰"으로 같이 반환.
+  - 출력 ((num 3) + 5)는 (cons (num 3) (+ 5))의 모습입니다.
+
+  ---
+  STEP 4 — Parser ②: term (*, / 묶기 + 좌결합)
+
+  factor를 읽은 뒤, 뒤에 *//가 오면 계속 묶습니다.
+
+  (define (parse-term tokens)
+    (parse-term-rest (parse-factor tokens)))   ; 먼저 factor 하나
+
+  (define (parse-term-rest left-result)
+    (let ((left   (car left-result))   ; 지금까지 만든 트리
+          (tokens (cdr left-result)))  ; 남은 토큰
+      (if (and (pair? tokens) (member (car tokens) '("*" "/")))
+          (let* ((op    (if (string=? (car tokens) "*") 'mul 'div))
+                 (right-result (parse-factor (cdr tokens))) ; 오른쪽 factor
+                 (right (car right-result))
+                 (rest  (cdr right-result)))
+            (parse-term-rest (cons (list op left right) rest))) ; 묶고 다시 반복
+          left-result)))                                       ; *,/ 아니면 종료
+
+  (display (parse-term '("2" "*" "5" "*" "3"))) (newline)
+  ; ((mul (mul (num 2) (num 5)) (num 3)) ...)
+
+  이해 포인트 (좌결합이 생기는 원리)
+  - 2 * 5를 먼저 (mul (num 2)(num 5))로 묶음 → 이걸 left로 들고 다시 parse-term-rest 호출 → * 3을 만나 (mul 그것 (num
+  3)).
+  - 즉 왼쪽부터 차곡차곡 감싸므로 ((2*5)*3) 모양 = 왼→오 결합.
+
+  ---
+  STEP 5 — Parser ③: expr (+, -) — term과 똑같은 패턴
+
+  parse-term을 복붙해서 factor→term, * /→+ -, mul/div→add/sub로만 바꾸면 끝입니다.
+
+  (define (parse-expr tokens)
+    (parse-expr-rest (parse-term tokens)))    ; factor 대신 term 을 부른다 ★
+
+  (define (parse-expr-rest left-result)
+    (let ((left   (car left-result))
+          (tokens (cdr left-result)))
+      (if (and (pair? tokens) (member (car tokens) '("+" "-")))
+          (let* ((op    (if (string=? (car tokens) "+") 'add 'sub))
+                 (right-result (parse-term (cdr tokens)))  ; 오른쪽도 term ★
+                 (right (car right-result))
+                 (rest  (cdr right-result)))
+            (parse-expr-rest (cons (list op left right) rest)))
+          left-result)))
+
+  (display (parse-expr (tokenize "3 + 2 * 5"))) (newline)
+  ; ((add (num 3) (mul (num 2) (num 5))) ...)
+
+  여기가 우선순위의 핵심!
+  - parse-expr는 +/-를 다루는데, 양옆을 **parse-term**으로 읽습니다. parse-term이 2 * 5를 먼저 통째로 묶어버리기 때문에,
+  +는 그 묶음을 통으로만 봅니다.
+  - 그래서 3 + (2*5)가 되고 (3+2)*5가 안 됩니다. "안쪽 함수가 먼저 묶는다 = 먼저 계산된다".
+
+  ---
+  STEP 6 — Parser ④: 괄호 + 진입점
+
+  parse-factor에 "(면 안을 expr로 풀고 )를 버린다" 가지를 추가합니다.
+
+  (define (parse-factor tokens)
+    (let ((tok (car tokens)))
+      (cond
+        ((string=? tok "(")                       ; ★ 괄호 처리
+         (let ((inner (parse-expr (cdr tokens)))) ; ( 다음부터 expr 파싱
+           (cons (car inner)      ; 괄호 안 트리
+                 (cddr inner))))  ; 남은 토큰에서 ")" 하나 버리기
+        (else
+         (cons (list 'num (string->number tok)) (cdr tokens))))))
+
+  (define (parse tokens) (car (parse-expr tokens)))  ; 트리만 꺼내는 진입점
+
+  (display (parse (tokenize "(10 - 4) * 2"))) (newline)
+  ; (mul (sub (num 10) (num 4)) (num 2))
+
+  이해 포인트
+  - parse-expr가 괄호 안을 풀고 나면 남은 토큰이 (")" ...) 모양 → cddr로 )를 떼어냅니다.
+  - parse-factor가 parse-expr를 부르고, parse-expr가 다시 parse-factor로 내려오는 상호 재귀 덕에 괄호가 중첩돼도
+  동작합니다.
+
+  ---
+  STEP 7 — Evaluator (트리를 숫자로)
+
+  이제 만든 트리를 계산합니다. 잎(num)은 값 그대로, 가지는 양쪽을 재귀로 계산 후 연산.
+
+  (define (eval-ast ast)
+    (cond
+      ((eq? (car ast) 'num) (cadr ast))   ; (num 3) → 3
+      ((eq? (car ast) 'add) (+        (eval-ast (cadr ast)) (eval-ast (caddr ast))))
+      ((eq? (car ast) 'sub) (-        (eval-ast (cadr ast)) (eval-ast (caddr ast))))
+      ((eq? (car ast) 'mul) (*        (eval-ast (cadr ast)) (eval-ast (caddr ast))))
+      ((eq? (car ast) 'div) (quotient (eval-ast (cadr ast)) (eval-ast (caddr ast))))
+      (else (error "Unknown AST node:" ast))))
+
+  (display (eval-ast '(add (num 3) (mul (num 2) (num 5))))) (newline) ; 13
+
+  이해 포인트
+  - (car ast)로 태그(num/add...)를 보고 분기.
+  - (cadr ast) = 둘째 원소(왼쪽 자식), (caddr ast) = 셋째 원소(오른쪽 자식).
+  - 가지는 양쪽을 먼저 eval-ast로 재귀 계산한 뒤 합칩니다. 트리 아래에서 위로 올라오며 계산돼요.
+
+  ---
+  STEP 8 — 합치기 + 전체 테스트
+
+  세 함수를 한 줄로 연결하면 완성입니다.
+
+  (define (eval-python-expr expr-string)
+    (eval-ast (parse (tokenize expr-string))))
+
+  (display (eval-python-expr "3 + 2 * 5"))   (newline)  ; 13
+  (display (eval-python-expr "3 + (2 * 5)"))  (newline)  ; 13
+  (display (eval-python-expr "(10 - 4) * 2")) (newline)  ; 12
+  (display (eval-python-expr "20 / 4 + 1"))   (newline)  ; 6
+  (display (eval-python-expr "7 - 2 * 3"))    (newline)  ; 1
