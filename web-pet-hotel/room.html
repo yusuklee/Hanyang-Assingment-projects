@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PAW SURE | 숙소 상세</title>
+    <link rel="stylesheet" href="/styles.css?v=layout9" />
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="PAW SURE 홈">
+        <span class="brand-mark">P</span>
+        <span>PAW SURE</span>
+      </a>
+      <div class="account-actions" data-auth-area>
+        <button class="ghost-button" type="button" data-auth="login">로그인</button>
+        <button class="solid-button" type="button" data-auth="signup">회원가입</button>
+      </div>
+    </header>
+
+    <main id="roomRoot" class="room-page">
+      <section class="room-loading">숙소 정보를 불러오는 중입니다.</section>
+    </main>
+
+    <section id="serviceModal" class="service-modal" aria-hidden="true">
+      <div class="service-backdrop" data-close-service></div>
+      <article class="service-box" role="dialog" aria-modal="true" aria-labelledby="serviceTitle">
+        <button class="service-close" type="button" data-close-service aria-label="알림 닫기">x</button>
+        <p class="eyebrow">PAW SURE</p>
+        <h2 id="serviceTitle">서비스 준비중입니다</h2>
+        <p>곧 로그인과 회원가입 기능을 제공할 예정입니다.</p>
+        <button class="reserve-button" type="button" data-close-service>확인</button>
+      </article>
+    </section>
+
+    <script src="/room.js?v=layout9"></script>
+    <script src="/auth.js?v=auth1"></script>
+  </body>
+</html>

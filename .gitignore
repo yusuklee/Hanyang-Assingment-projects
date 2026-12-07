@@ -1,0 +1,19 @@
+# 빌드 결과
+*.o
+*.exe
+*.class
+build/
+target/
+__pycache__/
+*.pyc
+node_modules/
+
+# 에디터
+.vscode/
+.idea/
+
+# 실행하면 생기는 것
+*.sqlite3
+*.log
+*.db
+users.txt

@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PAW SURE | 펫호텔 중개</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="PAW SURE 홈">
+        <span class="brand-mark">P</span>
+        <span>PAW SURE</span>
+      </a>
+      <div class="account-actions" data-auth-area>
+        <button class="ghost-button" type="button" data-auth="login">로그인</button>
+        <button class="solid-button" type="button" data-auth="signup">회원가입</button>
+        <button class="round-button" type="button" aria-label="메뉴 열기">
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+      </div>
+    </header>
+
+    <main>
+      <section class="search-band">
+        <div class="search-shell" role="search">
+          <label>
+            <span>지역</span>
+            <input id="regionSearch" type="search" placeholder="서울, 경기, 인천" />
+          </label>
+          <label>
+            <span>체크인</span>
+            <input type="date" value="2026-06-05" />
+          </label>
+          <label>
+            <span>체크아웃</span>
+            <input type="date" value="2026-06-07" />
+          </label>
+          <label>
+            <span>반려동물</span>
+            <select id="petType">
+              <option>강아지 1마리</option>
+              <option>강아지 2마리</option>
+              <option>고양이 1마리</option>
+              <option>소형견</option>
+              <option>대형견</option>
+            </select>
+          </label>
+          <button id="searchButton" class="search-button" type="button">검색</button>
+        </div>
+      </section>
+
+      <section class="category-row" aria-label="지역 필터">
+        <button class="category active" type="button" data-region="all">전체</button>
+        <button class="category" type="button" data-region="서울">서울</button>
+        <button class="category" type="button" data-region="경기">경기</button>
+        <button class="category" type="button" data-region="인천">인천</button>
+        <button class="category" type="button" data-feature="유치원">유치원</button>
+        <button class="category" type="button" data-feature="24시간">24시간 돌봄</button>
+        <button class="category" type="button" data-feature="고양이">고양이 가능</button>
+      </section>
+
+      <section class="content-wrap">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">PAW SURE 추천</p>
+            <h1 id="pageTitle">서울의 인기 펫숙소</h1>
+          </div>
+          <p id="resultCount">50개 숙소</p>
+        </div>
+        <div id="hotelGrid" class="hotel-grid" aria-live="polite"></div>
+      </section>
+    </main>
+
+    <section id="detailView" class="detail-view" aria-hidden="true">
+      <div class="detail-backdrop" data-close-detail></div>
+      <article class="detail-panel" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
+        <button class="detail-close" type="button" data-close-detail aria-label="상세 닫기">x</button>
+        <div id="detailContent"></div>
+      </article>
+    </section>
+
+    <section id="serviceModal" class="service-modal" aria-hidden="true">
+      <div class="service-backdrop" data-close-service></div>
+      <article class="service-box" role="dialog" aria-modal="true" aria-labelledby="serviceTitle">
+        <button class="service-close" type="button" data-close-service aria-label="알림 닫기">x</button>
+        <p class="eyebrow">PAW SURE</p>
+        <h2 id="serviceTitle">서비스 준비중입니다</h2>
+        <p>곧 로그인, 회원가입, 업체 등록 기능을 제공할 예정입니다.</p>
+        <button class="reserve-button" type="button" data-close-service>확인</button>
+      </article>
+    </section>
+
+    <script src="app.js"></script>
+    <script src="auth.js"></script>
+  </body>
+</html>
