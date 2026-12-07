@@ -17,7 +17,7 @@ services:
             -   db
         environment:
             DB_HOST: db
-
             DB_PASSWORD: "${DB_PASSWORD}"
+
 volumes:
     db_data:
