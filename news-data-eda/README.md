@@ -1,4 +1,27 @@
+<h1 align="center">News Data EDA</h1>
 
+<h4 align="center">가짜 뉴스 데이터셋 FakeNewsNet 의 뉴스 본문 · 트윗 · 리트윗을 모으는 스크립트</h4>
+
+<p align="center">
+<img alt="Python" src="https://img.shields.io/badge/Python-3-3776AB">
+<img alt="X API" src="https://img.shields.io/badge/X%20API-v2-000000">
+<img alt="Dataset" src="https://img.shields.io/badge/dataset-FakeNewsNet-555555">
+</p>
+
+[FakeNewsNet](https://github.com/KaiDMML/FakeNewsNet) 의 수집 코드는 옛 Twitter API v1.1 기준이라 지금은 뉴스 본문 수집만 동작한다. 여기에 X API v2 로 트윗 · 작성자 · 리트윗을 모으는 스크립트를 더했다.
+
+| 파일 | 하는 일 | API 키 |
+|---|---|:--:|
+| `code/main.py` | 뉴스 본문 내려받기 (원본 코드) | 필요 없음 |
+| `code/get_tweets_and_users.py` | 트윗 본문과 작성자 정보 | 필요 |
+| `code/get_retweet.py` | 리트윗한 사용자 목록 | 필요 |
+
+- 데이터셋 CSV 는 원본 저장소의 `dataset/` 에서 받는다.
+- 토큰은 코드에 적지 않고 환경 변수 `X_BEARER_TOKEN` 으로 준다.
+
+아래는 스크립트별 자세한 설명과 원본 README 다.
+
+---
 
 ## 이 fork 에서 새로 추가된 것 (한국어)
 

@@ -1,8 +1,9 @@
+import os
 import requests
 
 
 
-BEARER_TOKEN = "AAAAAAAAAAAAAAAAAAAAAPdY9gEAAAAADxtwIY8%2Fkypf%2BhhFHk2pRLQXMEk%3DyxixUbeFovHemBDj7ka0NSkUk9HzoGtJEOlRLpLsd1iEz2hLYu"
+BEARER_TOKEN = os.environ["X_BEARER_TOKEN"]   # 토큰은 환경 변수로
 
 res = requests.get(
         "https://api.x.com/2/tweets/1060708573590773761/retweeted_by",
