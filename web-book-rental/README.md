@@ -12,6 +12,7 @@
 ## 빠른 실행
 
 ```bash
+cp .env.example .env                                # DB_PASSWORD 를 정한다
 docker compose up --build
 docker compose exec web python manage.py migrate     # 처음 한 번
 ```

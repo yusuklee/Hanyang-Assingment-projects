@@ -83,7 +83,7 @@ DATABASES = {
         "ENGINE": "django.db.backends.mysql",
         "NAME": "book_rental_db",
         "USER": "root",
-        "PASSWORD": "root1234",
+        "PASSWORD": os.environ.get("DB_PASSWORD", ""),
         "HOST": os.environ.get("DB_HOST", "localhost"),   #도커안에서는 db 로컬에서는 localhost로 접속
         "PORT": "3306",
     }

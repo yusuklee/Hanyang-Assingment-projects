@@ -2,7 +2,7 @@ services:
     db:
         image: mysql:8.0
         environment:
-            MYSQL_ROOT_PASSWORD: root1234
+            MYSQL_ROOT_PASSWORD: "${DB_PASSWORD:?.env 파일에 DB_PASSWORD 를 적으세요}"
             MYSQL_DATABASE: book_rental_db
         volumes:
             -   db_data:/var/lib/mysql
@@ -18,5 +18,6 @@ services:
         environment:
             DB_HOST: db
 
+            DB_PASSWORD: "${DB_PASSWORD}"
 volumes:
     db_data:
