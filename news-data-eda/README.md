@@ -17,7 +17,7 @@
 | `code/get_retweet.py` | 리트윗한 사용자 목록 | 필요 |
 
 - 데이터셋 CSV 는 원본 저장소의 `dataset/` 에서 받는다.
-- 토큰은 코드에 적지 않고 환경 변수 `X_BEARER_TOKEN` 으로 준다.
+- 토큰은 스크립트 위쪽의 `BEARER_TOKEN` 자리에 넣어 쓰고, 넣은 채로 커밋하지 않는다.
 
 아래는 스크립트별 자세한 설명과 원본 README 다.
 
@@ -32,7 +32,7 @@
 | 파일 | 역할 | API 필요? |
 |---|---|---|
 | `code/main.py` | 뉴스 본문(context) 만 다운로드 | ❌ |
-| `code/get_tweet.py` | 트윗 본문 + 작성자(유저) 정보 | ✅ X API v2 |
+| `code/get_tweets_and_users.py` | 트윗 본문 + 작성자(유저) 정보 | ✅ X API v2 |
 | `code/get_retweet.py` | 리트윗 유저 목록 | ✅ X API v2 |
 
 ---
@@ -50,7 +50,7 @@ python main.py
 - 예: `politifact/fake/politifact13038/news content.json` (폴더명 끝 숫자가 뉴스 id)
 - 포함 필드: `title`, `text`, `images`, `publish_date`, `meta_data` 등
 
-> 원본의 `tweets / retweets / user_profile / user_followers / user_following` 단계는 v1.1 API 가 막혀서 동작 안 함 → 그 부분은 `get_tweet.py` / `get_retweet.py` 로 대체.
+> 원본의 `tweets / retweets / user_profile / user_followers / user_following` 단계는 v1.1 API 가 막혀서 동작 안 함 → 그 부분은 `get_tweets_and_users.py` / `get_retweet.py` 로 대체.
 
 ---
 
@@ -124,13 +124,13 @@ for news, tweets in news_tweet.items():
 
 ### 3. `code/get_retweet.py` — 리트윗 유저 목록 (X API v2)
 
-각 트윗의 리트위터를 받아옵니다. `/retweeted_by` 는 **rate limit 이 빡빡** 해서 `public_metrics.retweet_count > 0` 인 트윗만 호출하도록 필터링합니다.
+각 트윗의 리트위터를 받아옵니다. `/retweeted_by` 는 **호출 한도(rate limit)가 낮아서** `public_metrics.retweet_count > 0` 인 트윗만 호출하도록 필터링합니다.
 
 ---
 
 ### Bearer Token (중요)
 
-`get_tweet.py` / `get_retweet.py` 상단의 `BEARER_TOKEN` 자리에 X Developer Portal 에서 발급받은 **App-only Bearer Token** 을 넣습니다.
+`get_tweets_and_users.py` / `get_retweet.py` 상단의 `BEARER_TOKEN` 자리에 X Developer Portal 에서 발급받은 **App-only Bearer Token** 을 넣습니다.
 
 **⚠️ 토큰은 GitHub 에 절대 그대로 push 하지 마세요.** 노출되면 X 가 자동으로 무효화합니다. 환경변수에서 읽도록 바꾸는 것을 권장:
 
@@ -141,9 +141,9 @@ BEARER_TOKEN = os.environ["X_BEARER_TOKEN"]
 
 ---
 
-### 알아둘 한계 (데이터 특성)
+### 한계 (데이터 특성)
 
-- FakeNewsNet 의 트윗 ID 는 대부분 **2012~2017년** 거 → 지금은 **삭제/비공개** 가 많음 (응답에 `errors` 옴).
+- FakeNewsNet 의 트윗 ID 는 대부분 **2012~2017년** 것 → 지금은 **삭제/비공개** 가 많음 (응답에 `errors` 옴).
 - 살아있는 트윗도 `retweet_count == 0` 인 경우가 흔함 (작은 계정의 URL 공유 트윗이라 reach 없음).
 - 결과적으로 retweet 데이터가 거의 비어있을 수 있는데, **코드/API 문제가 아니라 데이터 자체의 특성** 입니다.
 

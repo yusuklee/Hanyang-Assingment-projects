@@ -42,7 +42,7 @@ cd network-chat && make
 cd database-bplus-tree && gcc main.c -o main && ./main
 ```
 
-**[web-pet-hotel](web-pet-hotel)** — `npm start` 한 줄로 뜬다.
+**[web-pet-hotel](web-pet-hotel)** — `npm start` 한 줄로 실행된다.
 
 <p align="center">
 <img src="web-pet-hotel/docs/home.png" width="760" alt="PAW SURE 첫 화면">

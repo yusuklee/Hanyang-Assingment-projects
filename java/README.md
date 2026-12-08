@@ -33,7 +33,7 @@ classDiagram
   CarRentalSystem --> RentalProcess
 ```
 
-| 쓴 것 | 어디에 |
+| 기법 | 적용한 곳 |
 |---|---|
 | 추상 클래스 · 다형성 | 7일 이하는 `ShortTermRental`, 넘으면 `LongTermRental`. 요금 계산을 각자 구현 |
 | 옵저버 패턴 | 대여가 끝나면 `RentalProcess` 가 `OrderManager` 에 알려 기록을 남김 |
